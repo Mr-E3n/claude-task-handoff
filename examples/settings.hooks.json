@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo 'Handoff: for a new task create a handoff file (skill task-handoff); when resuming, read the latest handoff first.'" }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          { "type": "command", "command": "echo 'Before compaction: update the current handoff file.'" }
+        ]
+      }
+    ]
+  }
+}
