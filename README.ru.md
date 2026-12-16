@@ -106,7 +106,7 @@ Handoff-файл решает все три проблемы: это корот�
 
 В Claude Code 2.1.275 и новее можно одной строкой: `/plugin install task-handoff --marketplace Mr-E3n/claude-task-handoff`.
 
-Ставятся скилл и оба хука, обновления приходят через `/plugin`. Для handoff на русском добавь в `~/.claude/CLAUDE.md` раздел `## Handoff` со строкой `Handoff language: ru` или просто скопируй туда `examples/CLAUDE.ru.md`. По SSH выполни те же команды в сессии на сервере. Если репозиторий приватный, на машине нужен git-доступ к GitHub (например, `gh auth login`).
+Ставятся скилл и оба хука, обновления приходят через `/plugin`. Для handoff на русском добавь в `~/.claude/CLAUDE.md` раздел `## Handoff` со строкой `Handoff language: ru` или просто скопируй туда `examples/CLAUDE.ru.md`. По SSH выполни те же команды в сессии на сервере.
 
 ### Способ 2. Скилл в аккаунте claude.ai
 

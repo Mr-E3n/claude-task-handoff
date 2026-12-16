@@ -105,7 +105,7 @@ In any Claude Code session:
 
 On Claude Code 2.1.275 or later this also works as one line: `/plugin install task-handoff --marketplace Mr-E3n/claude-task-handoff`.
 
-You get the skill and both hooks; updates arrive through `/plugin`. For Russian handoffs, add `Handoff language: ru` under a `## Handoff` heading in `~/.claude/CLAUDE.md`, or copy `examples/CLAUDE.ru.md` there. Over SSH, run the same commands inside the session on the server. If the repository is private, the machine needs git access to GitHub (for example `gh auth login`).
+You get the skill and both hooks; updates arrive through `/plugin`. For Russian handoffs, add `Handoff language: ru` under a `## Handoff` heading in `~/.claude/CLAUDE.md`, or copy `examples/CLAUDE.ru.md` there. Over SSH, run the same commands inside the session on the server.
 
 ### Method 2. Skill in your claude.ai account
 
