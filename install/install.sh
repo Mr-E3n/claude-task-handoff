@@ -12,17 +12,28 @@ CLAUDE_MD="${CLAUDE_DIR}/CLAUDE.md"
 SETTINGS="${CLAUDE_DIR}/settings.json"
 HOOKS_EXAMPLE="${REPO_DIR}/examples/settings.hooks.json"
 WITH_HOOKS=1
+LANG_CODE=en
 
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --no-hooks) WITH_HOOKS=0 ;;
+    --lang) shift; LANG_CODE="${1:-}" ;;
+    --lang=*) LANG_CODE="${1#--lang=}" ;;
     -h|--help)
-      echo "Usage: install.sh [--no-hooks]"
-      echo "  --no-hooks   do not touch ~/.claude/settings.json"
+      echo "Usage: install.sh [--lang en|ru] [--no-hooks]"
+      echo "  --lang en|ru  language of handoff files (default: en)"
+      echo "  --no-hooks    do not touch ~/.claude/settings.json"
       exit 0 ;;
-    *) echo "Unknown option: $arg" >&2; exit 1 ;;
+    *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
+  shift
 done
+
+case "$LANG_CODE" in
+  en) RULE_FILE="${REPO_DIR}/examples/CLAUDE.md" ;;
+  ru) RULE_FILE="${REPO_DIR}/examples/CLAUDE.ru.md" ;;
+  *) echo "Unsupported language: '$LANG_CODE' (use en or ru)" >&2; exit 1 ;;
+esac
 
 say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*"; }
@@ -37,10 +48,10 @@ say "Skill installed: $SKILL_DST/SKILL.md"
 # 2. CLAUDE.md rule (appended, never overwritten)
 mkdir -p "$CLAUDE_DIR"
 if [ -f "$CLAUDE_MD" ] && grep -q '^## Handoff' "$CLAUDE_MD"; then
-  say "CLAUDE.md already has a Handoff section, skipped"
+  say "CLAUDE.md already has a Handoff section, skipped (to change the language, edit or remove that section and run again)"
 else
-  { [ -s "$CLAUDE_MD" ] && echo ""; cat "${REPO_DIR}/examples/CLAUDE.md"; } >> "$CLAUDE_MD"
-  say "Handoff rule appended to $CLAUDE_MD"
+  { [ -s "$CLAUDE_MD" ] && echo ""; cat "$RULE_FILE"; } >> "$CLAUDE_MD"
+  say "Handoff rule ($LANG_CODE) appended to $CLAUDE_MD"
 fi
 
 # 3. Handoff folder on Linux servers

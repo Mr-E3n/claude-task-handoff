@@ -1,10 +1,10 @@
 ## Handoff
 
-Для каждой задачи (разработка, баг, рефакторинг, настройка сервера) веди handoff по скиллу `task-handoff`.
+For every task (development, bug fix, refactoring, server setup) keep a handoff following the `task-handoff` skill.
 
-- Локально (Windows/macOS): `<проект>/docs/handoff/YYYY-MM-DD-<задача>.md`
-- На сервере (SSH): `~/handoffs/<проект>/YYYY-MM-DD-<задача>.md`
-- Никогда не сохраняй handoff внутри `/var/www` или другой папки, которую отдаёт веб-сервер.
-- Не пиши в handoff пароли, токены и ключи.
-- В начале сессии прочитай последний незавершённый handoff проекта, если он есть.
-- Обновляй handoff после каждого значимого шага и перед концом сессии.
+- Local (Windows/macOS): `<project>/docs/handoff/YYYY-MM-DD-<task>.md`
+- Server (SSH): `~/handoffs/<project>/YYYY-MM-DD-<task>.md`
+- Never save a handoff inside `/var/www` or any other folder served by a web server.
+- Never put passwords, tokens or keys in a handoff.
+- At the start of a session, read the project's latest unfinished handoff, if there is one.
+- Update the handoff after every significant step and before the session ends.

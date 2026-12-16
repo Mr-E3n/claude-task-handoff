@@ -8,7 +8,13 @@ license: MIT
 
 For every task that changes code, config or a server, keep a handoff file that lets another Claude session continue the work with no other context.
 
-## 1. Pick the handoff folder
+## 1. Pick the language
+
+- Default: **English**.
+- Use **Russian** if `~/.claude/CLAUDE.md` or the project's `CLAUDE.md` contains the line `Handoff language: ru`, or the user asks for Russian.
+- When continuing an existing handoff, keep the language it is already written in.
+
+## 2. Pick the handoff folder
 
 Decide by where the session runs:
 
@@ -21,15 +27,42 @@ Decide by where the session runs:
 
 Create the folder if missing. On Linux: `mkdir -p ~/handoffs/<project> && chmod 700 ~/handoffs`.
 
-## 2. At the start of the session
+## 3. At the start of the session
 
-1. Look in the handoff folder. If there is an unfinished handoff (status not "готово") for the same work, read it and continue from it.
+1. Look in the handoff folder. If there is an unfinished handoff (status not "done" / "готово") for the same work, read it and continue from it.
 2. Otherwise, for a new task, create `YYYY-MM-DD-<short-task-name>.md` right away, before making changes.
 
-## 3. File structure
+## 4. File structure
+
+English (default):
 
 ```markdown
 # <Task name>
+
+- **Task** — what needs to be done and why
+- **Project** — full path to the project folder, host
+- **Status** — in progress / blocked / done
+
+## Done
+- changes, with file paths
+
+## Decisions
+- what was chosen and why, which options were rejected
+
+## Next steps
+- concrete next actions
+
+## How to verify
+- commands, tests, URLs
+
+## Gotchas
+- what broke, what to watch out for
+```
+
+Russian (`Handoff language: ru`):
+
+```markdown
+# <Название задачи>
 
 - **Задача** — что нужно сделать и зачем
 - **Проект** — полный путь к папке проекта, хост
@@ -51,20 +84,20 @@ Create the folder if missing. On Linux: `mkdir -p ~/handoffs/<project> && chmod 
 - что сломалось, на что обратить внимание
 ```
 
-Write the handoff in Russian.
-
-## 4. Keep it current
+## 5. Keep it current
 
 - Update the handoff after every significant step and always before the session ends or the context is compacted.
 - Never write passwords, API tokens, keys or other secrets into a handoff; write where they are stored instead.
 
-## 5. Bootstrap on a new server (once)
+## 6. Bootstrap on a new server (once)
 
-In an SSH session, check `~/.claude/CLAUDE.md`. If it has no "Handoff" section, append (do not overwrite) a short rule:
+In an SSH session, check `~/.claude/CLAUDE.md`. If it has no "Handoff" section, append (do not overwrite) a short rule, in the same language the user's local setup uses (English if unknown):
 
 ```markdown
 ## Handoff
-Для каждой задачи веди handoff в ~/handoffs/<проект>/ (скилл task-handoff). Никогда не сохраняй handoff внутри /var/www или другой веб-папки. Не пиши туда пароли и токены.
+For every task keep a handoff in ~/handoffs/<project>/ (skill task-handoff). Never save a handoff inside /var/www or any other web root. Never put passwords or tokens in it.
 ```
+
+For Russian, add the line `Handoff language: ru` under the heading and write the rule in Russian.
 
 Tell the user in one line that you added it.

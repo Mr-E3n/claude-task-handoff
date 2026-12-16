@@ -1,7 +1,9 @@
 # Installs the task-handoff skill for Claude Code on Windows.
-# Run from the repository folder:  powershell -ExecutionPolicy Bypass -File install\install.ps1
+# Run from the repository folder:  powershell -ExecutionPolicy Bypass -File install\install.ps1 [-Lang en|ru] [-NoHooks]
 # Safe to run more than once.
 param(
+    [ValidateSet('en','ru')]
+    [string]$Lang = 'en',
     [switch]$NoHooks
 )
 $ErrorActionPreference = 'Stop'
@@ -26,14 +28,15 @@ Copy-Item $SkillSrc (Join-Path $SkillDst 'SKILL.md') -Force
 Say "Skill installed: $SkillDst\SKILL.md"
 
 # 2. CLAUDE.md rule (appended, never overwritten)
-$rule = [System.IO.File]::ReadAllText((Join-Path $RepoDir 'examples\CLAUDE.md'), $Utf8NoBom)
+$ruleName = if ($Lang -eq 'ru') { 'CLAUDE.ru.md' } else { 'CLAUDE.md' }
+$rule = [System.IO.File]::ReadAllText((Join-Path $RepoDir "examples\$ruleName"), $Utf8NoBom)
 if ((Test-Path $ClaudeMd) -and (Select-String -Path $ClaudeMd -Pattern '^## Handoff' -Quiet)) {
-    Say "CLAUDE.md already has a Handoff section, skipped"
+    Say "CLAUDE.md already has a Handoff section, skipped (to change the language, edit or remove that section and run again)"
 } else {
     $prefix = ''
     if ((Test-Path $ClaudeMd) -and ((Get-Item $ClaudeMd).Length -gt 0)) { $prefix = "`r`n" }
     [System.IO.File]::AppendAllText($ClaudeMd, $prefix + $rule, $Utf8NoBom)
-    Say "Handoff rule appended to $ClaudeMd"
+    Say "Handoff rule ($Lang) appended to $ClaudeMd"
 }
 
 # 3. Hooks in settings.json
