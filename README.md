@@ -38,7 +38,8 @@ A handoff file fixes all three: a short note "for your future self" that Claude 
 | --- | --- |
 | `skills/task-handoff/SKILL.md` | The skill itself. Claude loads it when starting or resuming a development, debugging, refactoring or server-setup task. |
 | `examples/CLAUDE.md`, `examples/CLAUDE.ru.md` | A short rule for the global `~/.claude/CLAUDE.md`, in English or Russian. Reminds Claude about handoffs in every session. |
-| `examples/settings.hooks.json` | `SessionStart` and `PreCompact` hooks. When a session starts and before the context is compacted, Claude gets a reminder to create or update the handoff. |
+| `examples/settings.hooks.json`, `hooks/hooks.json` | Two hooks. `SessionStart` reminds Claude about the handoff at the start of every session, including right after context compaction. `PreCompact` tells the compaction summary to keep the path of the current handoff file, so nothing is lost. |
+| `.claude-plugin/` | Plugin and marketplace manifests, so the whole thing installs as a Claude Code plugin with one command. |
 | `install/install.sh`, `install/install.ps1` | Install all of the above with one command, never overwriting anything without a backup. |
 
 On its own, the skill runs when Claude decides it fits the task. The CLAUDE.md rule and the hooks make sure Claude does not forget it.
@@ -91,13 +92,26 @@ You can also switch by hand: add or remove `Handoff language: ru` under the `## 
 
 ## Installation
 
-Pick any method; they can be combined.
+Pick **one** method per machine. The plugin and the install scripts both add the hooks, so using both makes every reminder appear twice.
 
-### Method 1. Skill in your claude.ai account (works everywhere)
+### Method 1. Claude Code plugin (recommended)
 
-Skills enabled in your claude.ai account are loaded into Claude Code wherever you are signed in to that account, including on servers. Upload `skills/task-handoff/SKILL.md` (or the `skills/task-handoff` folder as a zip) in your claude.ai skill settings. For Russian handoffs, also add `Handoff language: ru` to `~/.claude/CLAUDE.md`.
+In any Claude Code session:
 
-### Method 2. Linux / macOS / server over SSH
+```text
+/plugin marketplace add Mr-E3n/claude-task-handoff
+/plugin install task-handoff@mr-e3n-task-handoff
+```
+
+On Claude Code 2.1.275 or later this also works as one line: `/plugin install task-handoff --marketplace Mr-E3n/claude-task-handoff`.
+
+You get the skill and both hooks; updates arrive through `/plugin`. For Russian handoffs, add `Handoff language: ru` under a `## Handoff` heading in `~/.claude/CLAUDE.md`, or copy `examples/CLAUDE.ru.md` there. Over SSH, run the same commands inside the session on the server. If the repository is private, the machine needs git access to GitHub (for example `gh auth login`).
+
+### Method 2. Skill in your claude.ai account
+
+Skills enabled in your claude.ai account are loaded into Claude Code wherever you are signed in to that account, including on servers. This brings the skill only, without hooks. Upload `skills/task-handoff/SKILL.md` (or the `skills/task-handoff` folder as a zip) in your claude.ai skill settings. For Russian handoffs, also add `Handoff language: ru` to `~/.claude/CLAUDE.md`.
+
+### Method 3. Install script: Linux / macOS / server over SSH
 
 ```bash
 git clone https://github.com/Mr-E3n/claude-task-handoff.git
@@ -114,7 +128,7 @@ The script:
 
 Options: `--lang en|ru` (default `en`), `--no-hooks` to skip step 4.
 
-### Method 3. Windows
+### Method 4. Install script: Windows
 
 ```powershell
 git clone https://github.com/Mr-E3n/claude-task-handoff.git
@@ -125,7 +139,7 @@ powershell -ExecutionPolicy Bypass -File install\install.ps1 -Lang ru     # Russ
 
 Does the same in `%USERPROFILE%\.claude\`. Options: `-Lang en|ru`, `-NoHooks`.
 
-### Method 4. Manually
+### Method 5. Manually
 
 1. Copy `skills/task-handoff/SKILL.md` to `~/.claude/skills/task-handoff/SKILL.md`.
 2. Append `examples/CLAUDE.md` (or `examples/CLAUDE.ru.md` for Russian) to the end of `~/.claude/CLAUDE.md`.
@@ -145,7 +159,7 @@ Then give Claude any task and check that a file appears in `docs/handoff/` or `~
 
 ## Update and uninstall
 
-**Update:**
+**Update:** plugin users run `/plugin marketplace update mr-e3n-task-handoff`. Script users:
 
 ```bash
 cd claude-task-handoff && git pull && bash install/install.sh
@@ -155,7 +169,7 @@ The skill is replaced with the new version; the rule and hooks are not added twi
 
 **Change the language later:** remove the `## Handoff` section from `~/.claude/CLAUDE.md` and run the installer again with the language you want, or just add or remove the `Handoff language: ru` line.
 
-**Uninstall:**
+**Uninstall:** plugin users run `/plugin uninstall task-handoff@mr-e3n-task-handoff`. Script users:
 1. Delete `~/.claude/skills/task-handoff/`.
 2. Remove the `## Handoff` section from `~/.claude/CLAUDE.md`.
 3. Remove the handoff hooks from `~/.claude/settings.json`, or restore a `settings.json.bak.*` backup.
@@ -164,6 +178,12 @@ The skill is replaced with the new version; the rule and hooks are not added twi
 
 ```
 claude-task-handoff/
+├── .claude-plugin/
+│   ├── plugin.json               # plugin manifest
+│   ├── marketplace.json          # lets /plugin marketplace add this repo
+│   └── icon.png
+├── hooks/
+│   └── hooks.json                # hooks shipped with the plugin
 ├── skills/
 │   └── task-handoff/
 │       └── SKILL.md              # the skill
@@ -174,6 +194,7 @@ claude-task-handoff/
 ├── install/
 │   ├── install.sh                # installer: Linux / macOS
 │   └── install.ps1               # installer: Windows
+├── CHANGELOG.md
 ├── LICENSE
 ├── README.md                     # English
 └── README.ru.md                  # Русский
@@ -185,7 +206,7 @@ claude-task-handoff/
 Server projects often live in a web root, where anyone could open the file. `~/handoffs` with mode `700` is visible only to its owner.
 
 **Do the settings on my PC apply on a server?**
-No. Over SSH, Claude Code runs on the server itself and reads the server's `~/.claude/`. So run `install.sh` once on each server, or use the claude.ai account skill (method 1).
+No. Over SSH, Claude Code runs on the server itself and reads the server's `~/.claude/`. So install it once on each server: the plugin (method 1) or `install.sh` (method 3). The claude.ai account skill (method 2) follows you everywhere, but without hooks.
 
 **Should `docs/handoff/` be committed to git?**
 Up to you. Committing it makes handoffs available on every machine. If you don't want that, add `docs/handoff/` to `.gitignore`.

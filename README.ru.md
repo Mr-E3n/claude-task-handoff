@@ -39,7 +39,8 @@ Handoff-файл решает все три проблемы: это корот�
 | --- | --- |
 | `skills/task-handoff/SKILL.md` | Сам скилл. Claude подключает его, когда начинает или продолжает задачу по разработке, отладке, рефакторингу или настройке сервера. |
 | `examples/CLAUDE.md`, `examples/CLAUDE.ru.md` | Короткое правило для глобального `~/.claude/CLAUDE.md`, на английском или на русском. Напоминает про handoff в каждой сессии. |
-| `examples/settings.hooks.json` | Хуки `SessionStart` и `PreCompact`. При старте сессии и перед сжатием контекста Claude получает напоминание создать или обновить handoff. |
+| `examples/settings.hooks.json`, `hooks/hooks.json` | Два хука. `SessionStart` напоминает Claude про handoff в начале каждой сессии, в том числе сразу после сжатия контекста. `PreCompact` просит итоговый пересказ при сжатии сохранить путь к текущему handoff-файлу, чтобы ничего не потерялось. |
+| `.claude-plugin/` | Манифесты плагина и маркетплейса: всё ставится как плагин Claude Code одной командой. |
 | `install/install.sh`, `install/install.ps1` | Ставят всё это одной командой и ничего не перезаписывают без бэкапа. |
 
 Скилл сам по себе срабатывает, когда Claude решает, что он подходит к задаче. Правило в CLAUDE.md и хуки делают так, чтобы Claude про него не забывал.
@@ -92,13 +93,26 @@ Handoff-файл решает все три проблемы: это корот�
 
 ## Установка
 
-Подходит любой из способов, их можно сочетать.
+На одной машине используй **один** способ. И плагин, и скрипты установки добавляют хуки, поэтому вместе они будут показывать каждое напоминание дважды.
 
-### Способ 1. Скилл в аккаунте claude.ai (работает везде)
+### Способ 1. Плагин Claude Code (рекомендуется)
 
-Скиллы, включённые в аккаунте claude.ai, подтягиваются в Claude Code везде, где ты вошёл в этот аккаунт, в том числе на серверах. Загрузи `skills/task-handoff/SKILL.md` (или папку `skills/task-handoff` в zip) в настройках скиллов claude.ai. Для handoff на русском добавь ещё строку `Handoff language: ru` в `~/.claude/CLAUDE.md`.
+В любой сессии Claude Code:
 
-### Способ 2. Linux / macOS / сервер по SSH
+```text
+/plugin marketplace add Mr-E3n/claude-task-handoff
+/plugin install task-handoff@mr-e3n-task-handoff
+```
+
+В Claude Code 2.1.275 и новее можно одной строкой: `/plugin install task-handoff --marketplace Mr-E3n/claude-task-handoff`.
+
+Ставятся скилл и оба хука, обновления приходят через `/plugin`. Для handoff на русском добавь в `~/.claude/CLAUDE.md` раздел `## Handoff` со строкой `Handoff language: ru` или просто скопируй туда `examples/CLAUDE.ru.md`. По SSH выполни те же команды в сессии на сервере. Если репозиторий приватный, на машине нужен git-доступ к GitHub (например, `gh auth login`).
+
+### Способ 2. Скилл в аккаунте claude.ai
+
+Скиллы, включённые в аккаунте claude.ai, подтягиваются в Claude Code везде, где ты вошёл в этот аккаунт, в том числе на серверах. Так ставится только скилл, без хуков. Загрузи `skills/task-handoff/SKILL.md` (или папку `skills/task-handoff` в zip) в настройках скиллов claude.ai. Для handoff на русском добавь ещё строку `Handoff language: ru` в `~/.claude/CLAUDE.md`.
+
+### Способ 3. Скрипт: Linux / macOS / сервер по SSH
 
 ```bash
 git clone https://github.com/Mr-E3n/claude-task-handoff.git
@@ -115,7 +129,7 @@ bash install/install.sh              # handoff на английском
 
 Флаги: `--lang en|ru` (по умолчанию `en`), `--no-hooks` пропускает шаг 4.
 
-### Способ 3. Windows
+### Способ 4. Скрипт: Windows
 
 ```powershell
 git clone https://github.com/Mr-E3n/claude-task-handoff.git
@@ -126,7 +140,7 @@ powershell -ExecutionPolicy Bypass -File install\install.ps1              # на
 
 Делает то же самое в `%USERPROFILE%\.claude\`. Флаги: `-Lang en|ru`, `-NoHooks` пропускает хуки.
 
-### Способ 4. Вручную
+### Способ 5. Вручную
 
 1. Скопируй `skills/task-handoff/SKILL.md` в `~/.claude/skills/task-handoff/SKILL.md`.
 2. Допиши `examples/CLAUDE.ru.md` (или `examples/CLAUDE.md` для английского) в конец `~/.claude/CLAUDE.md`.
@@ -146,7 +160,7 @@ powershell -ExecutionPolicy Bypass -File install\install.ps1              # на
 
 ## Обновление и удаление
 
-**Обновление:**
+**Обновление:** с плагином выполни `/plugin marketplace update mr-e3n-task-handoff`. Со скриптами:
 
 ```bash
 cd claude-task-handoff && git pull && bash install/install.sh --lang ru
@@ -156,7 +170,7 @@ cd claude-task-handoff && git pull && bash install/install.sh --lang ru
 
 **Сменить язык потом:** убери раздел `## Handoff` из `~/.claude/CLAUDE.md` и запусти установщик с нужным языком. Или просто добавь или убери строку `Handoff language: ru`.
 
-**Удаление:**
+**Удаление:** с плагином выполни `/plugin uninstall task-handoff@mr-e3n-task-handoff`. Со скриптами:
 1. Удали папку `~/.claude/skills/task-handoff/`.
 2. Убери раздел `## Handoff` из `~/.claude/CLAUDE.md`.
 3. Убери хуки с текстом про handoff из `~/.claude/settings.json` или верни бэкап `settings.json.bak.*`.
@@ -165,6 +179,12 @@ cd claude-task-handoff && git pull && bash install/install.sh --lang ru
 
 ```
 claude-task-handoff/
+├── .claude-plugin/
+│   ├── plugin.json               # манифест плагина
+│   ├── marketplace.json          # чтобы работал /plugin marketplace add
+│   └── icon.png
+├── hooks/
+│   └── hooks.json                # хуки, которые ставит плагин
 ├── skills/
 │   └── task-handoff/
 │       └── SKILL.md              # сам скилл
@@ -175,6 +195,7 @@ claude-task-handoff/
 ├── install/
 │   ├── install.sh                # установка: Linux / macOS
 │   └── install.ps1               # установка: Windows
+├── CHANGELOG.md
 ├── LICENSE
 ├── README.md                     # English
 └── README.ru.md                  # Русский
@@ -186,7 +207,7 @@ claude-task-handoff/
 Серверные проекты часто находятся в веб-папке, а там файл мог бы открыть кто угодно. `~/handoffs` с правами `700` видит только владелец.
 
 **Настройки с моего PC действуют на сервере?**
-Нет. По SSH Claude Code работает на самом сервере и читает серверный `~/.claude/`. Поэтому на каждом сервере нужно один раз выполнить `install.sh` или подключить скилл через аккаунт claude.ai (способ 1).
+Нет. По SSH Claude Code работает на самом сервере и читает серверный `~/.claude/`. Поэтому на каждом сервере нужно один раз поставить плагин (способ 1) или запустить `install.sh` (способ 3). Скилл из аккаунта claude.ai (способ 2) работает везде, но без хуков.
 
 **Нужно ли коммитить `docs/handoff/` в git?**
 Как удобно. Если коммитить, handoff будет доступен и на PC, и на маке. Если не нужно, добавь `docs/handoff/` в `.gitignore`.

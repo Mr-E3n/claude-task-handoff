@@ -1,0 +1,25 @@
+{
+  "description": "task-handoff reminders: on session start and in the compaction summary",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'task-handoff: for a new task create a handoff file before making changes; when resuming or after compaction, read the latest unfinished handoff of this project first.'"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo 'task-handoff: in the summary, keep the full path of the current handoff file and state that it must be updated right after compaction.'"
+          }
+        ]
+      }
+    ]
+  }
+}

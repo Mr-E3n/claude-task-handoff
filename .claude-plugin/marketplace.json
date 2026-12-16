@@ -1,0 +1,15 @@
+{
+  "name": "mr-e3n-task-handoff",
+  "description": "Task Handoff plugin for Claude Code: per-task handoff files",
+  "owner": {
+    "name": "Mr-E3n",
+    "url": "https://github.com/Mr-E3n"
+  },
+  "plugins": [
+    {
+      "name": "task-handoff",
+      "source": "./",
+      "description": "Per-task handoff files for Claude Code"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ShellCheck
+        run: shellcheck install/install.sh
+
+      - name: Validate JSON
+        run: |
+          for f in examples/settings.hooks.json hooks/hooks.json .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+            jq empty "$f" && echo "ok: $f"
+          done
+
+      - name: Test install.sh
+        run: |
+          export HOME="$(mktemp -d)"
+          bash install/install.sh --lang ru
+          bash install/install.sh
+          test -f "$HOME/.claude/skills/task-handoff/SKILL.md"
+          grep -q 'Handoff language: ru' "$HOME/.claude/CLAUDE.md"
+          test "$(grep -c '^## Handoff' "$HOME/.claude/CLAUDE.md")" -eq 1
+          jq -e '.hooks.SessionStart and .hooks.PreCompact' "$HOME/.claude/settings.json"
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test install.ps1
+        shell: powershell
+        run: |
+          $env:USERPROFILE = Join-Path $env:RUNNER_TEMP 'home'
+          New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE '.claude') | Out-Null
+          '{"theme":"auto","hooks":{"PostToolUse":[]}}' | Set-Content (Join-Path $env:USERPROFILE '.claude\settings.json')
+          .\install\install.ps1 -Lang ru
+          .\install\install.ps1
+          $s = Get-Content (Join-Path $env:USERPROFILE '.claude\settings.json') -Raw | ConvertFrom-Json
+          if (-not $s.hooks.SessionStart -or -not $s.hooks.PreCompact) { throw 'hooks missing' }
+          if ($s.theme -ne 'auto') { throw 'existing settings lost' }

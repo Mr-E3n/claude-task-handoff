@@ -1,0 +1,10 @@
+{
+  "name": "task-handoff",
+  "displayName": "Task Handoff",
+  "version": "1.1.0",
+  "description": "Claude keeps a handoff file for every task so any later session can pick up the work. Local projects: docs/handoff/, SSH servers: ~/handoffs/<project>/, never inside a web root.",
+  "author": { "name": "Mr-E3n", "url": "https://github.com/Mr-E3n" },
+  "repository": "https://github.com/Mr-E3n/claude-task-handoff",
+  "license": "MIT",
+  "keywords": ["handoff", "context", "session", "ssh", "workflow"]
+}
